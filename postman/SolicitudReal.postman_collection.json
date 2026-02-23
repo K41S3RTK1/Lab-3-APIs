@@ -1,0 +1,133 @@
+{
+  "info": {
+    "_postman_id": "2c27d72f-cb8d-4823-96f4-8aab2604a3a9",
+    "name": "Solicitud real",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Laboratorio 3 - APIs (UVG)"
+  },
+  "item": [
+    {
+      "name": "00 Prep | Obtener image_id real",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apikey}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseURL}}/images/search",
+          "query": [
+            {
+              "key": "limit",
+              "value": "1"
+            },
+            {
+              "key": "has_breeds",
+              "value": "true"
+            },
+            {
+              "key": "include_breeds",
+              "value": "true"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function(){ pm.response.to.have.status(200); });",
+              "let data = [];",
+              "try { data = pm.response.json(); } catch (e) {}",
+              "if (Array.isArray(data) && data.length && data[0].id) {",
+              "  pm.environment.set(\"image_id\", String(data[0].id));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Solicitud real | Crear voto (POST /votes)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{apikey}}"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseURL}}/votes"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"image_id\": \"{{image_id}}\",\n  \"sub_id\": \"{{sub_id}}\",\n  \"value\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function(){ pm.response.to.have.status(200); });",
+              "let data = {};",
+              "try { data = pm.response.json(); } catch (e) {}",
+              "if (data && data.id) {",
+              "  pm.environment.set(\"vote_id\", String(data.id));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Verificar creación | GET /votes/{{vote_id}}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseURL}}/votes/{{vote_id}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", function(){ pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
